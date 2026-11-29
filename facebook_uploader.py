@@ -56,7 +56,8 @@ def upload_video(
     thumbnail_path: str = None,
     page_id: str = None,
     access_token: str = None,
-    published: bool = False
+    published: bool = False,
+    scheduled_publish_time: int = None
 ) -> dict:
     """
     Uploads a long-form video to the Facebook Page with title, description, and custom thumbnail.
@@ -145,6 +146,8 @@ def upload_video(
                 "description": description,
                 "published": "true" if published else "false",
             }
+            if not published and scheduled_publish_time:
+                finish_data["scheduled_publish_time"] = str(int(scheduled_publish_time))
             tf = None
             files = {}
             try:
@@ -176,6 +179,8 @@ def upload_video(
             "description": description,
             "published": "true" if published else "false"
         }
+        if not published and scheduled_publish_time:
+            data["scheduled_publish_time"] = str(int(scheduled_publish_time))
 
         files = {}
         tf = None
@@ -221,7 +226,8 @@ def upload_reel(
     description: str,
     page_id: str = None,
     access_token: str = None,
-    published: bool = False
+    published: bool = False,
+    scheduled_publish_time: int = None
 ) -> dict:
     """
     Uploads a 9:16 vertical Short as a Facebook Reel.
@@ -247,6 +253,8 @@ def upload_reel(
             "description": description,
             "published": "true" if published else "false"
         }
+        if not published and scheduled_publish_time:
+            data["scheduled_publish_time"] = str(int(scheduled_publish_time))
 
         with open(reel_path, "rb") as rf:
             res = requests.post(url, data=data, files={"source": rf}, timeout=180)

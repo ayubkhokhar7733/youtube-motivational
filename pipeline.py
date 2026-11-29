@@ -701,12 +701,14 @@ def run_pipeline(
             import facebook_uploader
             # Clean description for Facebook (remove raw YouTube hashtags or duplicate technical tags if any)
             fb_description = metadata.get("description", "")
+            fb_sched_ts = int(time.time()) + (int(schedule_hours or 72) * 3600)
             fb_upload_result = facebook_uploader.upload_video(
                 video_path=output_video_path,
                 title=final_youtube_title,
                 description=fb_description,
                 thumbnail_path=thumbnail_path,
-                published=False
+                published=False,
+                scheduled_publish_time=fb_sched_ts
             )
             if fb_upload_result and fb_upload_result.get("status") == "success":
                 log(f"🎉 [Facebook Upload] Video published: {fb_upload_result.get('video_url')}")
@@ -724,10 +726,12 @@ def run_pipeline(
                     short_title = short_item.get("title", f"{topic[:50]}")
                     try:
                         import facebook_uploader
+                        reel_sched_ts = int(time.time()) + (idx * 24 * 3600)
                         reel_res = facebook_uploader.upload_reel(
                             reel_path=short_video_path,
                             description=short_title,
-                            published=False
+                            published=False,
+                            scheduled_publish_time=reel_sched_ts
                         )
                         fb_reels_results.append(reel_res)
                         if reel_res and reel_res.get("status") == "success":
