@@ -633,6 +633,10 @@ def run_pipeline(
             log(f"⚠️ Shorts extraction warning: {e}")
 
     # ── 9. YouTube Upload & Compliance Flag Injection ────────────────────────
+    disclaimer_line = "\n\nReflexión educativa inspirada en neurociencia y crecimiento personal. Canal independiente, no oficial."
+    if metadata and disclaimer_line.strip() not in metadata.get("description", ""):
+        metadata["description"] = (metadata.get("description", "") + disclaimer_line).strip()
+
     upload_result = None
     if upload_to_youtube and not dry_run and output_video_path and os.path.exists(output_video_path):
         log("🚀 [Upload] Uploading long-form video to YouTube...")
